@@ -1,6 +1,5 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { 
   Wrench, 
@@ -15,7 +14,6 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
-import { createClient } from "@/utils/supabase/client";
 
 interface ServiceItem {
   id: string;
@@ -34,7 +32,7 @@ const iconMap: Record<string, LucideIcon> = {
   Hammer
 };
 
-const staticServices = [
+const services: ServiceItem[] = [
   {
     id: '1',
     icon: "Wrench",
@@ -80,19 +78,6 @@ const staticServices = [
 ];
 
 export function Services() {
-  const [services, setServices] = useState<ServiceItem[]>(staticServices);
-
-  useEffect(() => {
-    async function fetchServices() {
-      const supabase = createClient();
-      const { data } = await supabase.from('services').select('*').order('created_at', { ascending: false });
-      if (data && data.length > 0) {
-        setServices(data);
-      }
-    }
-    fetchServices();
-  }, []);
-
   return (
     <section id="services" className="py-20 lg:py-32 bg-[#F8FAFC]">
       <div className="container mx-auto px-4 md:px-6">

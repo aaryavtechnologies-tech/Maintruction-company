@@ -1,6 +1,5 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
@@ -13,7 +12,6 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel";
 import { buttonVariants } from "@/components/ui/button";
-import { createClient } from "@/utils/supabase/client";
 
 interface ProjectItem {
   id: string;
@@ -23,7 +21,7 @@ interface ProjectItem {
   image_url: string;
 }
 
-const staticProjects = [
+const projects: ProjectItem[] = [
   {
     id: '1',
     title: "Modern Kitchen Renovation",
@@ -62,19 +60,6 @@ const staticProjects = [
 ];
 
 export function FeaturedProjects() {
-  const [projects, setProjects] = useState<ProjectItem[]>(staticProjects);
-
-  useEffect(() => {
-    async function fetchProjects() {
-      const supabase = createClient();
-      const { data } = await supabase.from('projects').select('*').order('created_at', { ascending: false });
-      if (data && data.length > 0) {
-        setProjects(data);
-      }
-    }
-    fetchProjects();
-  }, []);
-
   return (
     <section id="projects" className="py-20 lg:py-32 bg-white">
       <div className="container mx-auto px-4 md:px-6">

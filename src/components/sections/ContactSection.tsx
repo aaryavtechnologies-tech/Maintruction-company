@@ -1,28 +1,54 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { motion } from "framer-motion";
 import { MapPin, Phone, Mail, Clock, Send, MessageCircle, CheckCircle2 } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { submitInquiry } from "@/app/(public)/contact/actions";
 
 export function ContactSection() {
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [whatsappUrl, setWhatsappUrl] = useState("https://wa.me/917976033847");
+  const [mailtoUrl, setMailtoUrl] = useState("mailto:info@maintruction.com");
 
-  async function handleSubmit(formData: FormData) {
-    setIsSubmitting(true);
+  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
     setError(null);
-    const result = await submitInquiry(formData);
-    if (result?.error) {
-      setError(result.error);
-    } else {
-      setSuccess(true);
+
+    const formData = new FormData(e.currentTarget);
+    const name = ((formData.get("name") as string) || "").trim();
+    const email = ((formData.get("email") as string) || "").trim();
+    const phone = ((formData.get("phone") as string) || "").trim();
+    const service = ((formData.get("service") as string) || "").trim();
+    const message = ((formData.get("message") as string) || "").trim();
+
+    if (!name || !email || !message) {
+      setError("Please fill in all required fields.");
+      return;
     }
-    setIsSubmitting(false);
+
+    const lines = [
+      `Hello Maintructioncompany,`,
+      `Name: ${name}`,
+      `Email: ${email}`,
+      phone ? `Phone: ${phone}` : null,
+      service ? `Service: ${service}` : null,
+      `Message: ${message}`,
+    ]
+      .filter(Boolean)
+      .join("\n");
+
+    const nextWhatsappUrl = `https://wa.me/917976033847?text=${encodeURIComponent(lines)}`;
+    const nextMailtoUrl = `mailto:info@maintruction.com?subject=${encodeURIComponent(
+      `Service Inquiry from ${name}`
+    )}&body=${encodeURIComponent(lines)}`;
+
+    setWhatsappUrl(nextWhatsappUrl);
+    setMailtoUrl(nextMailtoUrl);
+    setSuccess(true);
+    window.open(nextWhatsappUrl, "_blank", "noopener,noreferrer");
   }
 
   return (
@@ -138,12 +164,34 @@ export function ContactSection() {
                 <div className="bg-green-100 p-4 rounded-full text-green-600">
                   <CheckCircle2 size={32} />
                 </div>
-                <h4 className="text-xl font-bold text-green-800">Message Sent!</h4>
-                <p className="text-green-700">Thank you for reaching out to Maintructioncompany. We have received your inquiry and will contact you shortly.</p>
-                <Button onClick={() => setSuccess(false)} variant="outline" className="mt-4">Send Another Message</Button>
+                <h4 className="text-xl font-bold text-green-800">Inquiry Ready!</h4>
+                <p className="text-green-700">
+                  Thank you for reaching out to Maintructioncompany. Use WhatsApp or Email below to send your request directly to our team.
+                </p>
+                <div className="flex flex-wrap justify-center gap-3 pt-2">
+                  <a
+                    href={whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={buttonVariants({ className: "bg-[#25D366] hover:bg-[#128C7E] text-white gap-2" })}
+                  >
+                    <MessageCircle size={18} />
+                    Send via WhatsApp
+                  </a>
+                  <a
+                    href={mailtoUrl}
+                    className={buttonVariants({ variant: "outline", className: "gap-2" })}
+                  >
+                    <Mail size={18} />
+                    Send via Email
+                  </a>
+                </div>
+                <Button onClick={() => setSuccess(false)} variant="ghost" className="mt-2">
+                  Send Another Message
+                </Button>
               </div>
             ) : (
-              <form action={handleSubmit} className="space-y-6">
+              <form onSubmit={handleSubmit} className="space-y-6">
                 {error && (
                   <div className="p-4 bg-red-50 text-red-600 text-sm rounded-xl font-medium border border-red-100">
                     {error}
@@ -191,13 +239,9 @@ export function ContactSection() {
                   />
                 </div>
 
-                <Button type="submit" disabled={isSubmitting} className="w-full sm:w-auto h-14 px-10 text-lg font-bold bg-primary hover:bg-primary/90 gap-2">
-                  {isSubmitting ? "Sending..." : (
-                    <>
-                      <Send size={18} />
-                      Send Request
-                    </>
-                  )}
+                <Button type="submit" className="w-full sm:w-auto h-14 px-10 text-lg font-bold bg-primary hover:bg-primary/90 gap-2">
+                  <Send size={18} />
+                  Send Request
                 </Button>
               </form>
             )}
